@@ -14,11 +14,13 @@ import { site } from './site.mjs';
 
 const folder = mkdtempSync(join(tmpdir(), 'leak-check-'));
 const items = (body, kind = 'csv') => itemsOf(rowsOf(body, kind, { html: readPage })).items;
+/** With `silent`, only that address has the short limit `ms`. The others keep the usual one, so a busy computer spoils nothing. */
+const patient = (o, hosts) => { const short = getter({ hosts, ms: o.ms, pause: o.pause }), usual = getter({ hosts, pause: o.pause }); return (address) => (!o.silent || new URL(address).pathname === o.silent ? short : usual)(address); };
 /** Checks `pages` for the rows and gives the report, with the names found: `Acme` for a whole row, `Acme?` for a part. */
 async function run(data, pages, o = {}) {
   const s = await site(pages, o), hosts = new Set([new URL(s.at).host, ...(o.also ? [new URL(s.other).host] : [])]);
   try {
-    const r = await check({ page: s.at + (o.page ?? '/data'), items: typeof data === 'string' ? items(data) : data, hosts, most: o.most, search: o.search, get: getter({ hosts, ms: o.ms, pause: o.pause }) });
+    const r = await check({ page: s.at + (o.page ?? '/data'), items: typeof data === 'string' ? items(data) : data, hosts, most: o.most, search: o.search, get: patient(o, hosts) });
     return { ...r, asked: s.asked, names: r.found.map((f) => f.name + { whole: '', part: '?', apart: '~' }[f.level]).sort().join(' '), at: s.at };
   } finally { s.close(); }
 }
@@ -229,7 +231,7 @@ const TESTS = [
   }],
   ['lists-fail', 'a list of pages that is silent, too large, elsewhere or broken is said', async () => {
     const seen = [];
-    for (const [what, pages] of [['silent', { '/sitemap.xml': { wait: 2_000, body: '' } }], ['large', { '/sitemap.xml': { type: 'text/xml', body: Buffer.alloc(20_100_000, 97) } }], ['away', { '/sitemap.xml': { status: 302, headers: { location: 'http://elsewhere.invalid/' }, body: '' } }], ['robots', { '/robots.txt': { status: 500, body: '' } }], ['child', { '/sitemap.xml': { type: 'text/xml', body: '<sitemapindex><loc>http://elsewhere.invalid/s.xml</loc></sitemapindex>' } }]]) { const r = await run(A, { ...none, ...pages }, { ms: 500 }); if (r.notRead.length !== 1) seen.push(`${what} ${JSON.stringify(r.notRead)}`); }
+    for (const [what, pages] of [['silent', { '/sitemap.xml': { wait: 2_000, body: '' } }], ['large', { '/sitemap.xml': { type: 'text/xml', body: Buffer.alloc(20_100_000, 97) } }], ['away', { '/sitemap.xml': { status: 302, headers: { location: 'http://elsewhere.invalid/' }, body: '' } }], ['robots', { '/robots.txt': { status: 500, body: '' } }], ['child', { '/sitemap.xml': { type: 'text/xml', body: '<sitemapindex><loc>http://elsewhere.invalid/s.xml</loc></sitemapindex>' } }]]) { const r = await run(A, { ...none, ...pages }, { ms: 500, silent: '/sitemap.xml' }); if (r.notRead.length !== 1) seen.push(`${what} ${JSON.stringify(r.notRead)}`); }
     const near = await run(A, { ...none, '/sitemap.xml': { type: 'text/xml', body: '<sitemapindex><loc>/more.xml</loc></sitemapindex>' }, '/more.xml': { type: 'text/xml', body: '<urlset><loc>/x</loc></urlset>' }, '/x': 'Acme 412' }); if (near.names !== 'Acme') seen.push('near');
     return [!seen.length, seen.join(' | ')];
   }],
@@ -370,7 +372,7 @@ const TESTS = [
     return [!seen.length, seen.join(', ')];
   }],
   ['found-and-missing', 'found, and something was not read: both are said, and it ends with 1', async () => { const r = await cli(A, { ...none, '/data': `Acme 412 ${links('/x')}`, '/x': { status: 403, body: '' } }); return [r.code === 1 && r.out.includes('NOT LOOKED AT'), `${r.code}`]; }],
-  ['silent', 'an address that never answers is not counted as read, and the check ends', async () => { const r = await run(A, { ...none, '/data': links('/x'), '/x': { wait: 3_000, body: 'Acme 412' } }, { ms: 300 }); return [r.names === '' && r.notRead[0]?.why === 'no answer in time', JSON.stringify(r.notRead)]; }],
+  ['silent', 'an address that never answers is not counted as read, and the check ends', async () => { const r = await run(A, { ...none, '/data': links('/x'), '/x': { wait: 3_000, body: 'Acme 412' } }, { ms: 300, silent: '/x' }); return [r.names === '' && r.notRead[0]?.why === 'no answer in time', JSON.stringify(r.notRead)]; }],
   ['slow-down', 'a site that says "too many" is given time and asked once more', async () => { const paused = [], r = await run(A, { ...none, '/data': links('/x', '/y'), '/x': (_, n) => (n === 1 ? { status: 429, headers: { 'retry-after': '2' }, body: '' } : 'Acme 412'), '/y': { status: 429, headers: { 'retry-after': '9999' }, body: '' } }, { pause: async (ms) => void paused.push(ms) }); return [r.names === 'Acme' && paused.sort().join() === '2000,30000' && r.notRead[0]?.why === 'status 429', `${paused} ${JSON.stringify(r.notRead)}`]; }],
   ['cannot-begin', 'a wrong file, a wrong address, a page that is not there: ends with 3', async () => {
     const seen = []; for (const [what, data, pages, says] of [['gone', A, { '/': 'x' }, 'status 404'], ['away', A, { '/data': { status: 302, headers: { location: 'http://elsewhere.invalid/' } } }, 'leads to elsewhere.invalid'], ['kind', { ext: '.xlsx', body: 'x' }, none, 'Save it as .csv'], ['json', { ext: '.json', body: '{' }, none, "can't be read"], ['letters', Buffer.from('n,v\nM\u00fcller,412', 'latin1'), none, 'UTF-8'], ['little', 'n,v\nAcme,7', none, 'enough in it']]) { const r = await cli(data.ext ? data : { body: data }, pages); if (r.code !== 3 || !r.out.includes(says)) seen.push(`${what} ${r.code} ${r.out.slice(0, 80)}`); }
