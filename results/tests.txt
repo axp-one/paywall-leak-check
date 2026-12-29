@@ -1,0 +1,71 @@
+ok    whole-or-part: a whole row is told apart from a part of it, and a name alone or a number alone is nothing
+ok    common-year: a number that most rows have, such as the year, is no part of one row
+ok    far-away: a number far from the name is told apart from one beside it, and a number that says little is nothing
+ok    other-number: 1412, 412.5 and 4120 are not 412
+ok    number-forms: the same number in the ways of many countries
+ok    name-forms: the same name with other quotes, dashes, accents, capitals and invisible signs
+ok    cells-apart: numbers in neighbouring cells do not run together
+ok    other-name-first: the row is found by any of its names, not only by its first cell
+ok    words-only: a row of words without numbers is found only as a whole
+ok    dates: rows without a name, such as a date and a value, are found when both stand together
+ok    prose: sentences of a text are found one by one
+ok    long-cell: a long text of a row is found without its name
+ok    title-is-free: the public name of a thing is no leak of its price
+ok    file-kinds: rows come out of every kind of file
+ok    csv-quotes: a CSV file with line breaks, quotes and commas inside a cell
+ok    too-short: rows with too little in them are named, not passed over
+ok    places: text, scripts, attributes, comments, templates, noscript, a feed, an AMP page, a frame, data files, script files
+ok    ways: robots.txt, sitemaps in sitemaps, a packed one, a list in plain text, the home page, links of links, and its own search
+ok    behind-the-price: a page that asks for money or a login, or says "not found", and shows the rows all the same
+ok    old-letters: a page in an old character set
+ok    likely-first: with a small limit, addresses with a row’s name in them come before others
+ok    evidence: the report shows the place, so that a person can judge
+ok    tables: numbers with spaces in neighbouring cells, CSV pasted into a page, a table turned sideways
+ok    split: the name in the text and the number in the code, or far below it
+ok    hard-names: names that look like numbers, and very short ones
+ok    own-data: the seller’s file is read as it is meant: nested JSON, other separators, marks of Markdown, lines of text
+ok    days: a day is found however it is written, and a series without the name of its one company
+ok    columns: JSON that gives a table column by column
+ok    other-digits: Arabic and Indian digits, a number without its zero, and words of one row spread over a page
+ok    decimals: three digits behind the point may be thousands or not: both are looked for
+ok    false-alarms: names inside other words, the end of a page with its beginning, one small number, and the answer of the own search are no whole rows
+ok    every-address: addresses in a base, data attributes, preloads, calls, imports, refreshes, objects, late frames, frames in the page, JSON, and data inside a link
+ok    kinds-of-answers: text of any kind is read, and what can’t be read is named, never dropped
+ok    also-hosts: a host named with --also is looked at by itself: its home page and its own lists
+ok    sisters: another host that looks like yours, or data loaded from another host, is said and never a clean end
+ok    lists-fail: a list of pages that is silent, too large, elsewhere or broken is said
+ok    paid-text: no sentence and no number of the data goes into the search, and one form is enough
+ok    most: --most counts every question, and a name that was not typed is not called typed
+ok    strange-pages: pages made to keep it busy: each is done within seconds
+ok    much-data: 20,000 rows and large pages: other pages are not called silent because we were busy
+ok    reach: without a name the values must stand close; a long text between them stretches the reach
+ok    manners: six addresses at a time at the most, 50 lists of pages, and a form that sends elsewhere is left alone
+ok    numbers-of-answers: 401 and 410 are no missing page, a packed bomb is, and the result for programs says so
+ok    odd-input: a file in UTF-16 is read, a host with a path is refused, and an error can’t steer the terminal
+ok    json-safe: the result for programs holds no signs that steer a terminal, and names the heading
+ok    json-shapes: JSON with a title above, names as keys further in, or lists beside the values
+ok    numbers-in-names: names that begin with a number, numbers inside sentences, numbers side by side without a cell, and round ones far away
+ok    own-place: each number of a long list has its own place
+ok    more-addresses: addresses in the site’s own elements, clicks, options, forms, escaped in scripts, in Markdown, very long, or with other letters
+ok    same-script: a script that runs on pages in several folders fetches from each of them, also through a module
+ok    loaded-elsewhere: data that leads to another host, a call to another host, and a list of pages that is something else, are said
+ok    changes-nothing: addresses that say they change something are not opened, which is no clean end, and patterns of a router are no addresses
+ok    skip: what the owner leaves out is not asked, is said, and gives a clean end again
+ok    late-script: a script that another one puts into the page fetches from the page’s folder
+ok    bundles: the code of shortened scripts is no address, and what a script imports counts from the script only
+ok    links-first: addresses in scripts wait until the links are read
+ok    small-rules: what lies on the border of a rule
+ok    nothing-found: everything read and nothing found: ends with 0
+ok    not-everywhere: nothing found, but something was not read: ends with 2 and says what
+ok    found-and-missing: found, and something was not read: both are said, and it ends with 1
+ok    silent: an address that never answers is not counted as read, and the check ends
+ok    slow-down: a site that says "too many" is given time and asked once more
+ok    cannot-begin: a wrong file, a wrong address, a page that is not there: ends with 3
+ok    heading: the first line of a CSV file is not lost without a word
+ok    for-programs: the result as JSON
+ok    own-site: never asks another host, also not when it is sent there; with --also it does
+ok    search-names: at most ten names go into the search, spread over the file, no mail addresses, and none with --no-search
+ok    steers-terminal: what a page writes can’t steer the terminal
+ok    odd-pages: broken, huge and deeply nested pages are said or read, and never stop the check
+
+69 of 69 as expected

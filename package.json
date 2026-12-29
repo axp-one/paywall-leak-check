@@ -1,0 +1,16 @@
+{
+  "name": "paywall-leak-check",
+  "version": "0.0.0",
+  "description": "Before you sell data: does it already stand on another public page of your own site?",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "bin": { "leak-check": "src/cli.mjs" },
+  "scripts": {
+    "start": "node test/demo.mjs",
+    "test": "node test/try.mjs",
+    "faults": "node test/faults.mjs"
+  },
+  "dependencies": { "parse5": "8.1.1" }
+}
